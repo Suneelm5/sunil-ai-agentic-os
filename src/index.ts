@@ -1,0 +1,13 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import { config } from "./config.js";
+import { router } from "./routes.js";
+import { permissionPolicy } from "./security/permissions.js";
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: config.CORS_ORIGIN.split(",").map((value) => value.trim()) }));
+app.use(express.json({ limit: "1mb" }));
+app.get("/health", (_req, res) => res.json({ status: "ok", service: "sunil-ai-agentic-os", permissionMode: permissionPolicy.mode }));
+app.use("/api", router);
+app.listen(config.PORT, () => console.log("Sunil AI Agentic OS listening on port " + config.PORT));
