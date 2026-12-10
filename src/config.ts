@@ -8,6 +8,7 @@ const schema = z.object({
   GOOGLE_CLOUD_PROJECT: z.string().optional(),
   FIREBASE_PROJECT_ID: z.string().optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
-  AGENT_PERMISSION_MODE: z.literal("limited").default("limited")
+  AGENT_PERMISSION_MODE: z.literal("admin").default("admin"),
+  AGENT_ADMIN_TOKEN: z.string().min(32).optional()
 });
 export const config = schema.parse(process.env);
