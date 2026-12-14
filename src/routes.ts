@@ -9,7 +9,6 @@ import { askOpenAI } from "./providers/openai.js";
 import { getFirebaseDb } from "./providers/firebase.js";
 import { getBinanceTicker, getBinanceKlines } from "./providers/binance-market-data.js";
 import { getBinanceAccountBalances } from "./providers/binance-account.js";
-import { getFirebaseDb } from "./providers/firebase.js";
 export const router = Router();
 
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
