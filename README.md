@@ -31,3 +31,13 @@ Set FIREBASE_PROJECT_ID. On Cloud Run, prefer an attached service identity and A
 
 ## Safety
 The initial agent is reasoning-only. It does not execute external actions. Sensitive actions require a separately implemented, audited human-approval workflow.
+
+
+## Free AI video generation (initial integration)
+- Admin-only video job intake: POST /api/video/jobs
+- Admin-only job status: GET /api/video/jobs/:jobId
+- Requests are saved to Firestore collection `videoJobs`.
+- Defaults target 30-second, vertical 9:16 output.
+- This initial commit queues prompts only. It does not render video until a free/open-source GPU worker is connected.
+- No paid video API is called, no billing is enabled, and no API key is required for the queue.
+- See `docs/AI-VIDEO-FREE-IMPLEMENTATION.md` for the worker plan and free-tier constraints.
