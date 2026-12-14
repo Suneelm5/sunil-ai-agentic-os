@@ -7,6 +7,7 @@ import { config } from "./config.js";
 import { discoverSkills } from "./skills/loader.js";
 import { askOpenAI } from "./providers/openai.js";
 import { getFirebaseDb } from "./providers/firebase.js";
+import { getBinanceTicker, getBinanceKlines } from "./providers/binance-market-data.js";
 export const router = Router();
 
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
@@ -58,4 +59,26 @@ router.post("/agent/run", requireAdmin, async (req, res) => {
     const message = error instanceof Error ? error.message : "Agent request failed";
     return res.status(message.includes("not configured") ? 503 : 400).json({ error: message });
   }
+});
+
+
+const binanceTickerQuery = z.object({ symbol: z.string().default("BTCUSDT") });
+const binanceKlinesQuery = z.object({
+  symbol: z.string().default("BTCUSDT"),
+  interval: z.string().default("1h"),
+  limit: z.coerce.number().int().min(1).max(500).default(100)
+});
+
+router.get("/trade/binance/ticker", requireAdmin, async (req, res) => {
+  const parsed = binanceTickerQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid query", details: parsed.error.flatten() });
+  try { return res.json(await getBinanceTicker(parsed.data.symbol)); }
+  catch (error) { return res.status(502).json({ error: error instanceof Error ? error.message : "Binance market data unavailable" }); }
+});
+
+router.get("/trade/binance/klines", requireAdmin, async (req, res) => {
+  const parsed = binanceKlinesQuery.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid query", details: parsed.error.flatten() });
+  try { return res.json(await getBinanceKlines(parsed.data.symbol, parsed.data.interval, parsed.data.limit)); }
+  catch (error) { return res.status(502).json({ error: error instanceof Error ? error.message : "Binance market data unavailable" }); }
 });
