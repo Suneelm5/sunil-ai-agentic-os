@@ -51,3 +51,14 @@ All endpoints require authenticated users, schema validation, rate limiting, and
 6. Only consider live execution after a separate security and compliance review and explicit user approval.
 
 This document is a build specification, not a live trading connection. No market feed, brokerage account, or deployment is configured by this commit.
+
+
+## Binance account balances (read-only)
+
+The optional `GET /api/trade/binance/account/balances` endpoint reads Spot wallet balances using signed Binance API requests. Configure `BINANCE_API_KEY` and `BINANCE_API_SECRET` only as Cloud Run secrets. Create a dedicated Binance API key with read-only permissions; do not enable Spot Trading, Futures, Margin, or Withdrawals, and restrict the key by IP where practical. Never put credentials in source control, chat, client-side code, or logs.
+
+This endpoint is protected by the existing admin bearer-token middleware. It returns non-zero free/locked asset balances and an as-of timestamp. It does not place orders or initiate withdrawals. Binance account permissions are controlled at the exchange; the response includes exchange-reported account flags for visibility but the integration itself exposes no trading or withdrawal action.
+
+## Deployment and verification status
+
+The Binance public Spot market-data adapter and optional read-only account-balance adapter are committed. This repository work does not by itself deploy Cloud Run, configure Secret Manager, or prove a live connection. Before production use, run the TypeScript build/tests, configure Cloud Run service identity and secrets, deploy, then test the admin-protected ticker, klines, and account-balance endpoints. Live order execution remains out of scope until separately designed with explicit per-order user approval, risk limits, and audit logging.
