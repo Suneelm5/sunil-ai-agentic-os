@@ -12,7 +12,7 @@ export const router = Router();
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
   const configured = config.AGENT_ADMIN_TOKEN;
   if (!configured) return res.status(503).json({ error: "Admin access is not configured. Set AGENT_ADMIN_TOKEN (minimum 32 characters) in Cloud Run Secret Manager." });
-  const supplied = req.header("authorization")?.replace(/^Bearer\\s+/i, "") ?? "";
+  const supplied = req.header("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   const a = Buffer.from(supplied);
   const b = Buffer.from(configured);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: "Admin authentication required." });
