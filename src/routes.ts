@@ -8,6 +8,7 @@ import { discoverSkills } from "./skills/loader.js";
 import { askOpenAI } from "./providers/openai.js";
 import { getFirebaseDb } from "./providers/firebase.js";
 import { getBinanceTicker, getBinanceKlines } from "./providers/binance-market-data.js";
+import { getBinanceAccountBalances } from "./providers/binance-account.js";
 export const router = Router();
 
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
@@ -81,4 +82,13 @@ router.get("/trade/binance/klines", requireAdmin, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "Invalid query", details: parsed.error.flatten() });
   try { return res.json(await getBinanceKlines(parsed.data.symbol, parsed.data.interval, parsed.data.limit)); }
   catch (error) { return res.status(502).json({ error: error instanceof Error ? error.message : "Binance market data unavailable" }); }
+});
+
+
+router.get("/trade/binance/account/balances", requireAdmin, async (_req, res) => {
+  try { return res.json(await getBinanceAccountBalances()); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "Binance account data unavailable";
+    return res.status(message.includes("not configured") ? 503 : 502).json({ error: message });
+  }
 });
