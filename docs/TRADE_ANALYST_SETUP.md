@@ -21,6 +21,13 @@
 - Do not store broker secrets, exchange API secrets, or private keys in GitHub, Firebase client config, or application logs.
 - Do not use leverage or derivatives in paper trading without clearly displaying contract multiplier, expiry, margin, and maximum-loss assumptions.
 
+## Crypto provider selection and current implementation
+- Primary exchange feed: Binance public Spot market-data endpoint at `https://data-api.binance.vision`.
+- Implemented read-only routes: `GET /api/trade/binance/ticker?symbol=BTCUSDT` and `GET /api/trade/binance/klines?symbol=BTCUSDT&interval=1h&limit=100`. Both are protected by the existing admin bearer-token middleware.
+- Public Spot market data does not require an API key. No Binance account, API secret, trading permission, order placement, or withdrawal permission is connected.
+- Recommended fallback/independent cross-check: CoinGecko. Its Demo API requires an account key and has usage limits; confirm current terms and attribution before commercial use.
+- Binance Spot feed is exchange-specific, not a consolidated market-wide price. Futures/perpetual data needs a separate Futures API adapter and must not be inferred from Spot.
+
 ## Provider prerequisites
 A production live-data feed requires a selected vendor and valid credentials/licensing. Do not scrape exchange websites or claim live prices without a provider response. Select separate compliant providers as needed for equities, crypto, and FX; confirm derivatives coverage and redistribution rights.
 
