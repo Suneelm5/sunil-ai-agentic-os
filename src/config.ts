@@ -11,6 +11,7 @@ const schema = z.object({
   AGENT_PERMISSION_MODE: z.literal("admin").default("admin"),
   AGENT_ADMIN_TOKEN: z.string().min(32).optional(),
   BINANCE_API_KEY: z.string().optional(),
-  BINANCE_API_SECRET: z.string().optional()
+  BINANCE_API_SECRET: z.string().optional(),
+  VIDEO_GENERATION_MODE: z.enum(["disabled", "free-queue"]).default("free-queue")
 });
 export const config = schema.parse(process.env);
