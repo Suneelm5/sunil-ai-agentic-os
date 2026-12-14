@@ -9,6 +9,8 @@ const schema = z.object({
   FIREBASE_PROJECT_ID: z.string().optional(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   AGENT_PERMISSION_MODE: z.literal("admin").default("admin"),
-  AGENT_ADMIN_TOKEN: z.string().min(32).optional()
+  AGENT_ADMIN_TOKEN: z.string().min(32).optional(),
+  BINANCE_API_KEY: z.string().optional(),
+  BINANCE_API_SECRET: z.string().optional()
 });
 export const config = schema.parse(process.env);
