@@ -10,6 +10,9 @@ const schema = z.object({
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   AGENT_PERMISSION_MODE: z.literal("admin").default("admin"),
   AGENT_ADMIN_TOKEN: z.string().min(32).optional(),
+  RAZORPAY_KEY_ID: z.string().optional(),
+  RAZORPAY_KEY_SECRET: z.string().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   BINANCE_API_KEY: z.string().optional(),
   BINANCE_API_SECRET: z.string().optional()
 });
