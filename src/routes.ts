@@ -9,6 +9,7 @@ import { askOpenAI } from "./providers/openai.js";
 import { getFirebaseDb } from "./providers/firebase.js";
 import { getBinanceTicker, getBinanceKlines } from "./providers/binance-market-data.js";
 import { getBinanceAccountBalances } from "./providers/binance-account.js";
+import { workshopRouter } from "./workshop/routes.js";
 export const router = Router();
 
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
@@ -92,3 +93,5 @@ router.get("/trade/binance/account/balances", requireAdmin, async (_req, res) =>
     return res.status(message.includes("not configured") ? 503 : 502).json({ error: message });
   }
 });
+
+router.use("/workshop", workshopRouter);
