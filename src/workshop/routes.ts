@@ -76,6 +76,3 @@ workshopRouter.post("/register", async (req, res) => {
   }
 });
 
-workshopRouter.get("/registrations", async (_req, res) => {
-  return res.status(401).json({ error: "Admin authentication required." });
-});
