@@ -160,14 +160,15 @@ workshopRouter.post("/webhook", async (req, res) => {
     const event = JSON.parse(raw.toString("utf8")) as { event?: string; payload?: { payment?: { entity?: { id?: string; order_id?: string; status?: string; amount?: number; notes?: { registrationId?: string } } } } };
     if (event.event === "payment.captured") {
       const payment = event.payload?.payment?.entity;
-      const registrationId = payment?.notes?.registrationId;
-      if (registrationId && payment?.id && payment.order_id && payment.amount === REGISTRATION_FEE_PAISE) {
+      const registrationId = undefined;
+      if (payment?.id && payment.order_id && payment.amount === REGISTRATION_FEE_PAISE) {
         const db = getFirebaseDb();
         if (!db) return res.status(503).json({ error: "Firebase is not configured." });
-        const ref = db.collection("workshopRegistrations").doc(registrationId);
-        const snap = await ref.get();
-        if (snap.exists && snap.get("razorpayOrderId") === payment.order_id) {
-          await ref.update({ paymentStatus: "paid", registrationStatus: "confirmed", paymentReference: payment.id, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+        const matches = await db.collection("workshopRegistrations").where("razorpayOrderId", "==", payment.order_id).limit(1).get();
+        if (!matches.empty) {
+          const ref = matches.docs[0]!.ref;
+          const snap = matches.docs[0]!;
+          if (snap.get("paymentStatus") !== "paid") await ref.update({ paymentStatus: "paid", registrationStatus: "confirmed", paymentReference: payment.id, paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
         }
       }
     }
