@@ -70,6 +70,11 @@ bankingRouter.post("/withdrawals", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "Invalid withdrawal request.", details: parsed.error.flatten() });
   const db = getFirebaseDb();
   if (!db) return res.status(503).json({ error: "Firebase is not configured." });
+  // Hard safety gate: no payout provider is approved/configured yet.
+  // Do not reserve or debit wallet funds until a real provider adapter and
+  // verified bank-account flow are deployed.
+  return res.status(503).json({ error: "Payout provider is not enabled. No funds have been reserved. Complete provider approval and bank verification first." });
+
   const uid = res.locals.firebaseUid as string;
   const { bankId, amountPaise, requestId } = parsed.data;
   const walletRef = db.doc("wallets/" + uid);
