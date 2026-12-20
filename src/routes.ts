@@ -10,6 +10,7 @@ import { getFirebaseDb } from "./providers/firebase.js";
 import { getBinanceTicker, getBinanceKlines } from "./providers/binance-market-data.js";
 import { getBinanceAccountBalances } from "./providers/binance-account.js";
 import { workshopRouter } from "./workshop/routes.js";
+import { bankingRouter } from "./banking/routes.js";
 export const router = Router();
 
 function requireAdmin(req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) {
@@ -95,3 +96,4 @@ router.get("/trade/binance/account/balances", requireAdmin, async (_req, res) =>
 });
 
 router.use("/workshop", workshopRouter);
+router.use("/banking", bankingRouter);
