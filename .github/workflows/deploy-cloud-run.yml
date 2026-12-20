@@ -1,0 +1,77 @@
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cloud-run-production
+  cancel-in-progress: true
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: flutter-ai-playground-f1e84
+      CLOUD_RUN_REGION: asia-south2
+      CLOUD_RUN_SERVICE: sunil-ai-agentic-os
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests
+        run: npm test
+
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          test -n "${{ vars.CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT }}" || (echo "Missing CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT repository variable" && exit 1)
+          test -n "${{ vars.GCP_WIF_PROVIDER }}" || (echo "Missing GCP_WIF_PROVIDER repository variable" && exit 1)
+          test -n "${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}" || (echo "Missing GCP_DEPLOY_SERVICE_ACCOUNT repository variable" && exit 1)
+          gcloud run deploy "$CLOUD_RUN_SERVICE" \
+            --source . \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CLOUD_RUN_REGION" \
+            --platform managed \
+            --service-account "${{ vars.CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT }}" \
+            --allow-unauthenticated \
+            --memory 512Mi \
+            --cpu 1 \
+            --min 0 \
+            --max 3 \
+            --concurrency 40 \
+            --timeout 300 \
+            --set-env-vars "NODE_ENV=production,GOOGLE_CLOUD_PROJECT=$GCP_PROJECT_ID,FIREBASE_PROJECT_ID=$GCP_PROJECT_ID,AGENT_PERMISSION_MODE=admin,OPENAI_MODEL=gpt-4.1-mini" \
+            --set-secrets "OPENAI_API_KEY=OPENAI_API_KEY:latest,AGENT_ADMIN_TOKEN=AGENT_ADMIN_TOKEN:latest"
+
+      - name: Verify deployed health endpoint
+        run: |
+          URL="$(gcloud run services describe "$CLOUD_RUN_SERVICE" --project "$GCP_PROJECT_ID" --region "$CLOUD_RUN_REGION" --format='value(status.url)')"
+          test -n "$URL"
+          curl --fail --silent --show-error "$URL/health"
+          echo "Deployed service: $URL"
